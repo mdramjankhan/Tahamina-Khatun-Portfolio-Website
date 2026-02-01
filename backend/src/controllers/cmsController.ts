@@ -14,17 +14,29 @@ export const getProfile = async (req: Request, res: Response) => {
 };
 
 export const updateProfile = async (req: Request, res: Response) => {
-  let profile = await Profile.findOne();
-  if (profile) {
-    profile.hero = req.body.hero || profile.hero;
-    profile.about = req.body.about || profile.about;
-    profile.contact = req.body.contact || profile.contact;
-    const updatedProfile = await profile.save();
-    res.json(updatedProfile);
-  } else {
-    // Create new if doesn't exist (First run)
-    const newProfile = await Profile.create(req.body);
-    res.status(201).json(newProfile);
+  try {
+    let profile = await Profile.findOne();
+    if (profile) {
+      if (req.body.hero) Object.assign(profile.hero, req.body.hero);
+      if (req.body.contact) Object.assign(profile.contact, req.body.contact);
+      
+      if (req.body.about) {
+          const { education, ...restAbout } = req.body.about;
+          Object.assign(profile.about, restAbout);
+          if (education) {
+               Object.assign(profile.about.education, education);
+          }
+      }
+      
+      const updatedProfile = await profile.save();
+      res.json(updatedProfile);
+    } else {
+      // Create new if doesn't exist (First run)
+      const newProfile = await Profile.create(req.body);
+      res.status(201).json(newProfile);
+    }
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
   }
 };
 
