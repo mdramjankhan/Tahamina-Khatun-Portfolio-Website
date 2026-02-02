@@ -1,6 +1,20 @@
+import 'dotenv/config'; // Load env vars before any other imports
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+
+// FORCE load .env from the project root. 
+// This fixes the "Unsigned upload" error by ensuring API_SECRET is found.
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+// Debug Env Loading
+console.log("--- DEBUG: Environment Variables ---");
+console.log("Current Directory:", process.cwd());
+console.log("Cloud Name:", process.env.CLOUDINARY_CLOUD_NAME);
+console.log("API Key:", process.env.CLOUDINARY_API_KEY ? "******" + process.env.CLOUDINARY_API_KEY.slice(-4) : "MISSING");
+console.log("API Secret:", process.env.CLOUDINARY_API_SECRET ? "Present" : "MISSING");
+console.log("------------------------------------");
+
 import connectDB from './src/config/db';
 import authRoutes from './src/routes/authRoutes';
 import cmsRoutes from './src/routes/cmsRoutes';
@@ -13,8 +27,6 @@ import Project from './src/models/Project';
 import Certification from './src/models/Certification';
 import morgan from 'morgan';
 
-dotenv.config();
-
 // Connect to Database
 connectDB();
 
@@ -24,6 +36,9 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
+// INCREASE BODY PARSER LIMITS
+app.use(express.json({ limit: '50mb' })); 
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -50,7 +65,7 @@ app.post('/api/seed', async (req, res) => {
         await User.create({
             name: 'Tahamina Khatun',
             email: 'khatunsima285@gmail.com',
-            password: 'password123', 
+            password: '#SimaKhatun@2003', 
             role: 'admin'
         });
 
